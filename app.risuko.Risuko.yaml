@@ -52,8 +52,8 @@ modules:
       - install -Dm644 LICENSE /app/share/licenses/app.risuko.Risuko/LICENSE
     sources:
       - type: archive
-        url: https://github.com/YueMiyuki/Risuko/archive/refs/tags/v1.3.0.tar.gz
-        sha256: 6f6aa2b180bc1c8a6eb56b8ca184e22cc469ba2076794dc0642359084542d62a
+        url: https://github.com/YueMiyuki/Risuko/archive/refs/tags/v2.0.0.tar.gz
+        sha256: bd26ad0952fc5fab73118acfa853ba36a50444e02db93ef3669f3bcd8e42866e
         strip-components: 1
         x-checker-data:
           type: json
@@ -63,8 +63,8 @@ modules:
           is-main-source: true
           release-url-template: https://github.com/YueMiyuki/Risuko/releases/tag/v$version
       - type: archive
-        url: https://registry.npmjs.org/pnpm/-/pnpm-11.3.0.tgz
-        sha256: 5ade1ef51cf36441f4a00931eaf9003654689eba3684939f70d7576b2dfb8474
+        url: https://registry.npmjs.org/pnpm/-/pnpm-12.21.0.tgz
+        sha256: 0791469382b579869c51827759876616bc3eae5296d8fa880bbc3c9c1e8cf6f7
         dest: flatpak-pnpm
       - type: script
         dest-filename: pnpm
