@@ -1,11 +1,8 @@
 id: app.risuko.Risuko
-runtime: org.gnome.Platform
-runtime-version: '51'
-sdk: org.gnome.Sdk
+runtime: org.freedesktop.Platform
+runtime-version: '26.08'
+sdk: org.freedesktop.Sdk
 command: risuko
-sdk-extensions:
-  - org.freedesktop.Sdk.Extension.node24
-  - org.freedesktop.Sdk.Extension.rust-stable
 finish-args:
   - --share=network
   - --socket=wayland
@@ -17,43 +14,78 @@ finish-args:
 cleanup:
   - /include
   - /lib/pkgconfig
+  - /lib/sdk
   - /share/pkgconfig
   - '*.a'
 modules:
-  - shared-modules/libayatana-appindicator/libayatana-appindicator-gtk3.json
+  - name: rust
+    buildsystem: simple
+    build-options:
+      strip: false
+      no-debuginfo: true
+    build-commands:
+      - ./rustc/install.sh --prefix=/app/lib/sdk/rust --disable-ldconfig
+      - ./cargo/install.sh --prefix=/app/lib/sdk/rust --disable-ldconfig
+      - ./rust-std/install.sh --prefix=/app/lib/sdk/rust --disable-ldconfig
+    cleanup:
+      - '*'
+    sources:
+      - type: archive
+        url: https://static.rust-lang.org/dist/2026-11-27/rustc-1.100.1-x86_64-unknown-linux-gnu.tar.xz
+        sha256: e8e8f0a79da23a7526aea34f2da59e96ea8f51e4ef5e5a3831f71f41e63a495e
+        dest: rustc
+        only-arches:
+          - x86_64
+      - type: archive
+        url: https://static.rust-lang.org/dist/2026-11-27/rustc-1.100.1-aarch64-unknown-linux-gnu.tar.xz
+        sha256: 1c195c642704e29d908f784e4df6b3fd90bc792f8ac8a1b222b1dfa36c8f9e40
+        dest: rustc
+        only-arches:
+          - aarch64
+      - type: archive
+        url: https://static.rust-lang.org/dist/2026-11-27/cargo-1.100.1-x86_64-unknown-linux-gnu.tar.xz
+        sha256: f0a81f7ea2e3238e85fadb3b9f5bc03111ed368697a04dd350567f6ed836d638
+        dest: cargo
+        only-arches:
+          - x86_64
+      - type: archive
+        url: https://static.rust-lang.org/dist/2026-11-27/cargo-1.100.1-aarch64-unknown-linux-gnu.tar.xz
+        sha256: c1996df187de68a3b637a211424ad17988c78eed483199067333081f38989ee9
+        dest: cargo
+        only-arches:
+          - aarch64
+      - type: archive
+        url: https://static.rust-lang.org/dist/2026-11-27/rust-std-1.100.1-x86_64-unknown-linux-gnu.tar.xz
+        sha256: 27c6ff8ce7d6a968dc98c74e0c214a92a1e7b61d7c2b027189040bc649a4bdc1
+        dest: rust-std
+        only-arches:
+          - x86_64
+      - type: archive
+        url: https://static.rust-lang.org/dist/2026-11-27/rust-std-1.100.1-aarch64-unknown-linux-gnu.tar.xz
+        sha256: 0d3133492cb063e54073458f05dc59d7ec05a944f6942f47854b6aef74b6ec26
+        dest: rust-std
+        only-arches:
+          - aarch64
 
   - name: risuko
     buildsystem: simple
     build-options:
-      prepend-path: /run/build/risuko/.flatpak-bin
-      append-path: /usr/lib/sdk/node24/bin:/usr/lib/sdk/rust-stable/bin
+      prepend-path: /app/lib/sdk/rust/bin
       env:
         CARGO_HOME: /run/build/risuko/cargo
         CARGO_NET_OFFLINE: 'true'
-        npm_config_offline: 'true'
-        npm_config_audit: 'false'
-        npm_config_fund: 'false'
-        HUSKY: '0'
-      arch:
-        x86_64:
-          env:
-            TAURI_CONFIG: src-tauri/tauri.linux.x64.conf.json
-        aarch64:
-          env:
-            TAURI_CONFIG: src-tauri/tauri.linux.arm64.conf.json
     build-commands:
-      - pnpm install --offline --frozen-lockfile --ignore-scripts --trust-lockfile
-      - pnpm exec tauri build --no-bundle --config "$TAURI_CONFIG"
-      - install -Dm755 src-tauri/target/release/risuko /app/bin/risuko
-      - install -Dm644 src-tauri/linux/app.risuko.Risuko.desktop /app/share/applications/app.risuko.Risuko.desktop
-      - install -Dm644 src-tauri/linux/app.risuko.Risuko.metainfo.xml /app/share/metainfo/app.risuko.Risuko.metainfo.xml
-      - install -Dm644 src-tauri/icons/icon.svg /app/share/icons/hicolor/scalable/apps/app.risuko.Risuko.svg
+      - cargo build --manifest-path crates/Cargo.toml --release --offline --locked --bin risuko
+      - install -Dm755 crates/target/release/risuko /app/bin/risuko
+      - install -Dm644 crates/linux/app.risuko.Risuko.desktop /app/share/applications/app.risuko.Risuko.desktop
+      - install -Dm644 crates/linux/app.risuko.Risuko.metainfo.xml /app/share/metainfo/app.risuko.Risuko.metainfo.xml
+      - install -Dm644 crates/icons/icon.svg /app/share/icons/hicolor/scalable/apps/app.risuko.Risuko.svg
       - install -Dm644 static/512x512.png /app/share/icons/hicolor/512x512/apps/app.risuko.Risuko.png
       - install -Dm644 LICENSE /app/share/licenses/app.risuko.Risuko/LICENSE
     sources:
       - type: archive
-        url: https://github.com/YueMiyuki/Risuko/archive/refs/tags/v1.3.0.tar.gz
-        sha256: 6f6aa2b180bc1c8a6eb56b8ca184e22cc469ba2076794dc0642359084542d62a
+        url: https://github.com/YueMiyuki/Risuko/archive/refs/tags/v2.0.0.tar.gz
+        sha256: bd26ad0952fc5fab73118acfa853ba36a50444e02db93ef3669f3bcd8e42866e
         strip-components: 1
         x-checker-data:
           type: json
@@ -62,14 +94,4 @@ modules:
           url-query: '"https://github.com/YueMiyuki/Risuko/archive/refs/tags/v" + $version + ".tar.gz"'
           is-main-source: true
           release-url-template: https://github.com/YueMiyuki/Risuko/releases/tag/v$version
-      - type: archive
-        url: https://registry.npmjs.org/pnpm/-/pnpm-11.3.0.tgz
-        sha256: 5ade1ef51cf36441f4a00931eaf9003654689eba3684939f70d7576b2dfb8474
-        dest: flatpak-pnpm
-      - type: script
-        dest-filename: pnpm
-        dest: .flatpak-bin
-        commands:
-          - exec node "$PWD/flatpak-pnpm/bin/pnpm.cjs" "$@"
-      - generated-sources.json
       - cargo-sources.json
