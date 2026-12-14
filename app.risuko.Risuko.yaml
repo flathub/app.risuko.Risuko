@@ -84,8 +84,8 @@ modules:
       - install -Dm644 LICENSE /app/share/licenses/app.risuko.Risuko/LICENSE
     sources:
       - type: archive
-        url: https://github.com/YueMiyuki/Risuko/archive/refs/tags/v2.0.3.tar.gz
-        sha256: 50790157501e3de7b6229f998a7544bac87a89115fea7114f04536c1df510d17
+        url: https://github.com/YueMiyuki/Risuko/archive/refs/tags/v2.0.4.tar.gz
+        sha256: 59ee4b6473d7e5364412487f8356bc5c3b2263d8f918bf8aaef112f020e383aa
         strip-components: 1
         x-checker-data:
           type: json
